@@ -10,8 +10,8 @@ permissions:
   contents: read
 
 jobs:
-  test:
-    name: Test suite
+  quality:
+    name: Quality gates
     runs-on: ubuntu-latest
     steps:
       - name: Checkout
@@ -25,25 +25,15 @@ jobs:
 
       - name: Install dependencies
         run: npm ci
+
+      - name: Validate workflows and job registry
+        run: npm run check
 
       - name: Run tests
         run: npm test
 
-  validate-workflows:
-    name: Validate workflows & job registry
-    runs-on: ubuntu-latest
-    steps:
-      - name: Checkout
-        uses: actions/checkout@v4
+      - name: Security audit
+        run: npm audit --audit-level=high
 
-      - name: Setup Node
-        uses: actions/setup-node@v4
-        with:
-          node-version: 22
-          cache: npm
-
-      - name: Install dependencies
-        run: npm ci
-
-      - name: Validate GitHub Actions + registry wiring
-        run: npm run check
+      - name: Validate worker syntax
+        run: node --check worker/index.js
